@@ -103,8 +103,6 @@
   .pv-choice { display: flex; gap: 10px; margin-bottom: 14px; }
   .pv-choice button { flex: 1; min-height: 50px; padding: 10px 8px; border: 1.5px solid var(--border); border-radius: 12px; background: #fff; color: inherit; font-family: inherit; font-size: 15px; line-height: 1.35; cursor: pointer; }
   .pv-choice button[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-light); font-weight: 700; }
-  .pv-contact { display: none; }
-  .pv-contact.show { display: block; }
 
   /* 하단 버튼 */
   .nav { display: flex; gap: 10px; margin-top: 24px; }
@@ -147,6 +145,33 @@
       <div class="err" id="errIntro">본인 확인을 부탁드립니다.</div>
     </div>
     <div class="nav"><button class="btn btn-next" onclick="startSurvey()">설문 시작하기</button></div>
+  </section>
+
+  <!-- 개인정보 동의 (질문 시작 전) -->
+  <section class="step" data-step="privacy">
+    <div class="q-title">개인정보 수집·이용 안내</div>
+    <div class="q-sub">아래 내용을 확인하고 동의 여부를 선택해 주세요.</div>
+    <div class="q-body">
+      <div class="pv">
+        <div class="pv-title">[선택] 개인정보 수집·이용 동의</div>
+        <dl class="pv-list">
+          <dt>수집·이용 목적</dt><dd>설문 응답 확인, 불편 사항 회신, 서비스 개선</dd>
+          <dt>수집 항목</dt><dd>성함, 연락처 (설문 응답과 함께 보관)</dd>
+          <dt>보유·이용 기간</dt><dd><b>수집일로부터 1년 보관 후 파기</b></dd>
+          <dt>동의 거부 권리</dt><dd>동의하지 않으셔도 됩니다. 이 경우 성함·연락처 없이 설문이 제출되며, 개별 회신은 드리기 어렵습니다.</dd>
+        </dl>
+        <p class="pv-note">수집 주체: (주)이노플레이스 · 만 14세 미만 고객님은 성함·연락처를 남기지 말아 주세요.</p>
+      </div>
+      <div class="pv-choice">
+        <button type="button" id="pvYes" aria-pressed="false" onclick="setPrivacy(true)">동의합니다<br>(만 14세 이상)</button>
+        <button type="button" id="pvNo" aria-pressed="false" onclick="setPrivacy(false)">동의하지 않습니다</button>
+      </div>
+    </div>
+    <div class="err" id="errPrivacy">개인정보 수집·이용 동의 여부를 선택해주세요.</div>
+    <div class="nav">
+      <button class="btn btn-prev" onclick="prev()">이전</button>
+      <button class="btn btn-next" onclick="next()">다음</button>
+    </div>
   </section>
 
   <!-- 1. 지점 -->
@@ -254,37 +279,21 @@
     <div class="q-title">개선했으면 하는 점이나<br>좋았던 점을 자유롭게 남겨주세요.</div>
     <div class="q-sub">선택 사항입니다. 없으시면 다음으로 넘어가셔도 됩니다.</div>
     <div class="q-body"><textarea id="generalComment" placeholder="고객님의 의견 하나하나가 큰 힘이 됩니다." maxlength="1000"></textarea></div>
+    <div class="err" id="errSubmitAnon">전송에 실패했습니다. 네트워크 확인 후 다시 시도해주세요.</div>
     <div class="nav">
       <button class="btn btn-prev" onclick="prev()">이전</button>
-      <button class="btn btn-next" onclick="next()">다음</button>
+      <button class="btn btn-next" id="commentNext" onclick="next()">다음</button>
     </div>
   </section>
 
   <!-- 9. 연락처 + 제출 -->
   <section class="step" data-step="contact">
     <div class="q-title">성함과 연락처를 남겨주시겠어요?</div>
-    <div class="q-sub">아래 내용을 확인하고 동의 여부를 선택해 주세요.</div>
+    <div class="q-sub">응답 확인과 불편 사항 회신을 위해 여쭙습니다.</div>
     <div class="q-body">
-      <div class="pv">
-        <div class="pv-title">[선택] 개인정보 수집·이용 동의</div>
-        <dl class="pv-list">
-          <dt>수집·이용 목적</dt><dd>설문 응답 확인, 불편 사항 회신, 서비스 개선</dd>
-          <dt>수집 항목</dt><dd>성함, 연락처 (설문 응답과 함께 보관)</dd>
-          <dt>보유·이용 기간</dt><dd><b>수집일로부터 1년 보관 후 파기</b></dd>
-          <dt>동의 거부 권리</dt><dd>동의하지 않으셔도 됩니다. 이 경우 성함·연락처 없이 설문이 제출되며, 개별 회신은 드리기 어렵습니다.</dd>
-        </dl>
-        <p class="pv-note">수집 주체: (주)이노플레이스 · 만 14세 미만 고객님은 성함·연락처를 남기지 말아 주세요.</p>
-      </div>
-      <div class="pv-choice">
-        <button type="button" id="pvYes" aria-pressed="false" onclick="setPrivacy(true)">동의합니다<br>(만 14세 이상)</button>
-        <button type="button" id="pvNo" aria-pressed="false" onclick="setPrivacy(false)">동의하지 않습니다</button>
-      </div>
-      <div class="pv-contact" id="pvContact">
       <div class="field"><label>성함</label><input type="text" id="visitorName" placeholder="예: 홍길동" maxlength="20"></div>
       <div class="field"><label>연락처</label><input type="tel" id="visitorPhone" placeholder="예: 010-1234-5678" maxlength="13"></div>
-      </div>
     </div>
-    <div class="err" id="errPrivacy">개인정보 수집·이용 동의 여부를 선택해주세요.</div>
     <div class="err" id="errContact">성함과 연락처를 입력해주세요.</div>
     <div class="err" id="errSubmit">전송에 실패했습니다. 네트워크 확인 후 다시 시도해주세요.</div>
     <div class="nav">
@@ -354,7 +363,7 @@ let storeLocked = false;
 })();
 
 // 스텝 순서 (지점이 URL로 지정되면 지점 단계 생략)
-const stepOrder = ['intro', 'store', 'designer', 'profile', 'score', 'clean', 'kindness', 'revisit', 'comment', 'contact']
+const stepOrder = ['intro', 'privacy', 'store', 'designer', 'profile', 'score', 'clean', 'kindness', 'revisit', 'comment', 'contact']
   .filter(s => !(s === 'store' && storeLocked));
 let cur = 0;
 
@@ -378,6 +387,7 @@ function startSurvey() {
 function validate(name) {
   const e = id => document.getElementById(id);
   switch (name) {
+    case 'privacy':  if (privacyConsent === null) { e('errPrivacy').classList.add('show'); return false; } break;
     case 'store':    if (!answers.store) { e('errStore').classList.add('show'); return false; } break;
     case 'designer':
       answers.designer = e('designer').value.trim();
@@ -399,6 +409,7 @@ function next() {
   const name = stepOrder[cur];
   hideErrs(document.querySelector(`[data-step="${name}"]`));
   if (!validate(name)) return;
+  if (name === 'comment' && !privacyConsent) { submitSurvey(); return; } // 미동의: 성함·연락처 단계 없이 제출
   cur++; show(stepOrder[cur]);
 }
 function prev() { if (cur > 0) { cur--; show(stepOrder[cur]); } }
@@ -460,9 +471,8 @@ function setPrivacy(v) {
   privacyConsent = v;
   document.getElementById('pvYes').setAttribute('aria-pressed', String(v));
   document.getElementById('pvNo').setAttribute('aria-pressed', String(!v));
-  document.getElementById('pvContact').classList.toggle('show', v);
+  document.getElementById('commentNext').textContent = v ? '다음' : '제출 완료';
   document.getElementById('errPrivacy').classList.remove('show');
-  document.getElementById('errContact').classList.remove('show');
 }
 
 // ── 제출 ──
@@ -470,7 +480,6 @@ let submitting = false;
 async function submitSurvey() {
   const sec = document.querySelector('[data-step="contact"]');
   hideErrs(sec);
-  if (privacyConsent === null) { document.getElementById('errPrivacy').classList.add('show'); return; }
   // 미동의면 입력해 둔 값이 있어도 보내지 않고 '미동의'로만 기록
   answers.visitorName = privacyConsent ? document.getElementById('visitorName').value.trim() : '미동의';
   answers.visitorPhone = privacyConsent ? document.getElementById('visitorPhone').value.trim() : '미동의';
@@ -503,8 +512,8 @@ async function submitSurvey() {
     } catch (err2) {
       submitting = false;
       document.getElementById('submitBtn').disabled = false;
-      show('contact');
-      document.getElementById('errSubmit').classList.add('show');
+      show(privacyConsent ? 'contact' : 'comment');
+      document.getElementById(privacyConsent ? 'errSubmit' : 'errSubmitAnon').classList.add('show');
     }
   }
 }
