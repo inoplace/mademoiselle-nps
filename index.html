@@ -325,6 +325,9 @@
    ══════════════════════════════════════════════════════════════ */
 const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbymBMZOwzRBfOFffXoeoO_K11gcRdrr47vif73L0UCu3O9lEXpm8BY__zc3RzTjGGVe/exec';
 
+// 네일 응답은 네일 전용 시트로 저장 (기존 네일 설문과 같은 곳)
+const NAIL_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxLNyuFWWjFHUsmXyQI59JynN14lb_jBXA6gRVKSXkpcn5dqhv6c2zLniXpg1hsfSzQ/exec';
+
 const STORES = {
   ns1:  '나성 1호점',
   ns2:  '나성 2호점',
@@ -477,6 +480,12 @@ function setPrivacy(v) {
 
 // ── 제출 ──
 let submitting = false;
+function submitFailed() {
+  submitting = false;
+  document.getElementById('submitBtn').disabled = false;
+  show(privacyConsent ? 'contact' : 'comment');
+  document.getElementById(privacyConsent ? 'errSubmit' : 'errSubmitAnon').classList.add('show');
+}
 async function submitSurvey() {
   const sec = document.querySelector('[data-step="contact"]');
   hideErrs(sec);
@@ -490,6 +499,22 @@ async function submitSurvey() {
   submitting = true;
   document.getElementById('submitBtn').disabled = true;
   show('sending');
+
+  if (answers.store === STORES.nail) {
+    // 네일 시트의 저장 프로그램은 기존 네일 설문과 같은 항목·방식(GET)으로 받는다
+    const q = new URLSearchParams({
+      timestamp: new Date().toLocaleString('ko-KR'), branch: answers.store, designerName: answers.designer,
+      gender: answers.gender, age: answers.age,
+      serviceSatisfaction: answers.serviceSatisfaction + '점', cleanSatisfaction: answers.cleanSatisfaction + '점',
+      kindness: answers.kindness, unkindComment: answers.unkindComment, revisit: answers.revisit,
+      generalComment: answers.generalComment, visitorName: answers.visitorName, visitorPhone: answers.visitorPhone
+    });
+    try {
+      await fetch(NAIL_WEBHOOK_URL + '?' + q.toString(), { method: 'GET', mode: 'no-cors' });
+      show('done');
+    } catch (err) { submitFailed(); }
+    return;
+  }
 
   const payload = JSON.stringify(Object.assign({}, answers, { submittedAt: new Date().toISOString() }));
 
@@ -510,10 +535,7 @@ async function submitSurvey() {
       await fetch(WEBHOOK_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: payload });
       show('done');
     } catch (err2) {
-      submitting = false;
-      document.getElementById('submitBtn').disabled = false;
-      show(privacyConsent ? 'contact' : 'comment');
-      document.getElementById(privacyConsent ? 'errSubmit' : 'errSubmitAnon').classList.add('show');
+      submitFailed();
     }
   }
 }
