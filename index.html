@@ -92,6 +92,20 @@
   .unkind-box { display: none; margin-top: 16px; }
   .unkind-box.show { display: block; }
 
+  /* 개인정보 수집·이용 동의 */
+  .pv { border: 1px solid var(--border); border-radius: 12px; padding: 16px; background: #fff; text-align: left; margin-bottom: 14px; }
+  .pv-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+  .pv-list { font-size: 14px; line-height: 1.55; word-break: keep-all; }
+  .pv-list dt { color: #7d705f; font-size: 13px; }
+  .pv-list dd { margin: 0 0 8px; }
+  .pv-list dd b { font-size: 17px; text-decoration: underline; text-underline-offset: 3px; }
+  .pv-note { font-size: 13px; line-height: 1.5; color: #7d705f; word-break: keep-all; }
+  .pv-choice { display: flex; gap: 10px; margin-bottom: 14px; }
+  .pv-choice button { flex: 1; min-height: 50px; padding: 10px 8px; border: 1.5px solid var(--border); border-radius: 12px; background: #fff; color: inherit; font-family: inherit; font-size: 15px; line-height: 1.35; cursor: pointer; }
+  .pv-choice button[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-light); font-weight: 700; }
+  .pv-contact { display: none; }
+  .pv-contact.show { display: block; }
+
   /* 하단 버튼 */
   .nav { display: flex; gap: 10px; margin-top: 24px; }
   .btn {
@@ -249,11 +263,28 @@
   <!-- 9. 연락처 + 제출 -->
   <section class="step" data-step="contact">
     <div class="q-title">성함과 연락처를 남겨주시겠어요?</div>
-    <div class="q-sub">응답 확인 및 서비스 개선 안내 목적으로만 소중히 사용됩니다.</div>
+    <div class="q-sub">아래 내용을 확인하고 동의 여부를 선택해 주세요.</div>
     <div class="q-body">
+      <div class="pv">
+        <div class="pv-title">[선택] 개인정보 수집·이용 동의</div>
+        <dl class="pv-list">
+          <dt>수집·이용 목적</dt><dd>설문 응답 확인, 불편 사항 회신, 서비스 개선</dd>
+          <dt>수집 항목</dt><dd>성함, 연락처 (설문 응답과 함께 보관)</dd>
+          <dt>보유·이용 기간</dt><dd><b>수집일로부터 1년 보관 후 파기</b></dd>
+          <dt>동의 거부 권리</dt><dd>동의하지 않으셔도 됩니다. 이 경우 성함·연락처 없이 설문이 제출되며, 개별 회신은 드리기 어렵습니다.</dd>
+        </dl>
+        <p class="pv-note">수집 주체: (주)이노플레이스 · 만 14세 미만 고객님은 성함·연락처를 남기지 말아 주세요.</p>
+      </div>
+      <div class="pv-choice">
+        <button type="button" id="pvYes" aria-pressed="false" onclick="setPrivacy(true)">동의합니다<br>(만 14세 이상)</button>
+        <button type="button" id="pvNo" aria-pressed="false" onclick="setPrivacy(false)">동의하지 않습니다</button>
+      </div>
+      <div class="pv-contact" id="pvContact">
       <div class="field"><label>성함</label><input type="text" id="visitorName" placeholder="예: 홍길동" maxlength="20"></div>
       <div class="field"><label>연락처</label><input type="tel" id="visitorPhone" placeholder="예: 010-1234-5678" maxlength="13"></div>
+      </div>
     </div>
+    <div class="err" id="errPrivacy">개인정보 수집·이용 동의 여부를 선택해주세요.</div>
     <div class="err" id="errContact">성함과 연락처를 입력해주세요.</div>
     <div class="err" id="errSubmit">전송에 실패했습니다. 네트워크 확인 후 다시 시도해주세요.</div>
     <div class="nav">
@@ -423,13 +454,26 @@ document.getElementById('visitorPhone').addEventListener('input', function () {
              : d.length > 3 ? d.replace(/(\d{3})(\d+)/, '$1-$2') : d;
 });
 
+// ── 개인정보 수집·이용 동의 ──
+let privacyConsent = null; // null=미선택, true=동의, false=미동의
+function setPrivacy(v) {
+  privacyConsent = v;
+  document.getElementById('pvYes').setAttribute('aria-pressed', String(v));
+  document.getElementById('pvNo').setAttribute('aria-pressed', String(!v));
+  document.getElementById('pvContact').classList.toggle('show', v);
+  document.getElementById('errPrivacy').classList.remove('show');
+  document.getElementById('errContact').classList.remove('show');
+}
+
 // ── 제출 ──
 let submitting = false;
 async function submitSurvey() {
   const sec = document.querySelector('[data-step="contact"]');
   hideErrs(sec);
-  answers.visitorName = document.getElementById('visitorName').value.trim();
-  answers.visitorPhone = document.getElementById('visitorPhone').value.trim();
+  if (privacyConsent === null) { document.getElementById('errPrivacy').classList.add('show'); return; }
+  // 미동의면 입력해 둔 값이 있어도 보내지 않고 '미동의'로만 기록
+  answers.visitorName = privacyConsent ? document.getElementById('visitorName').value.trim() : '미동의';
+  answers.visitorPhone = privacyConsent ? document.getElementById('visitorPhone').value.trim() : '미동의';
   if (!answers.visitorName || !answers.visitorPhone) {
     document.getElementById('errContact').classList.add('show'); return;
   }
