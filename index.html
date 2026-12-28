@@ -351,24 +351,21 @@ const answers = {
   generalComment: '', visitorName: '', visitorPhone: ''
 };
 
-// URL 파라미터로 지점 자동 선택 (?store=ns1 또는 ?store=나성 1호점)
-let storeLocked = false;
+// URL 파라미터로 지점을 미리 선택 — 방문 지점 화면은 항상 보여 준다 (?store=ns1 또는 ?store=나성 1호점)
 (function () {
   const p = new URLSearchParams(location.search).get('store');
   if (!p) return;
   const name = STORES[p] || (Object.values(STORES).includes(p) ? p : null);
   if (name) {
     answers.store = name;
-    storeLocked = true;
     const badge = document.getElementById('storeBadge');
     badge.textContent = '📍 ' + name;
     badge.style.display = 'block';
   }
 })();
 
-// 스텝 순서 (지점이 URL로 지정되면 지점 단계 생략)
-const stepOrder = ['intro', 'privacy', 'store', 'designer', 'profile', 'score', 'clean', 'kindness', 'revisit', 'comment', 'contact']
-  .filter(s => !(s === 'store' && storeLocked));
+// 스텝 순서
+const stepOrder = ['intro', 'privacy', 'store', 'designer', 'profile', 'score', 'clean', 'kindness', 'revisit', 'comment', 'contact'];
 let cur = 0;
 
 function show(name) {
@@ -433,6 +430,8 @@ function renderOpts(elId, list, key, onSel) {
   });
 }
 renderOpts('storeOpts', Object.values(STORES), 'store');
+// 지점별 링크로 들어온 경우 해당 지점을 선택된 상태로 표시
+document.querySelectorAll('#storeOpts .opt').forEach(o => o.classList.toggle('sel', o.textContent === answers.store));
 renderOpts('genderOpts', GENDERS, 'gender');
 renderOpts('ageOpts', AGES, 'age');
 renderOpts('kindOpts', KINDNESS, 'kindness', v => {
